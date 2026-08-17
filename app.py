@@ -4,7 +4,17 @@
 import pandas as pd
 import streamlit as st
 
-from engine import answer_question
+from engine import answer_question, warmup
+
+# ── Model warm-up ─────────────────────────────────────────────────────────────
+# st.cache_resource runs once per Streamlit server process (not once per session).
+# This primes the Ollama model and loads both JSON files into memory before any
+# user sends a message, so the very first question isn't slow.
+@st.cache_resource
+def _warm_model():
+    warmup()
+
+_warm_model()
 
 # ── Page config ────────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -29,6 +39,9 @@ EXAMPLE_QUESTIONS = [
 # Each message is {role: "user"|"assistant", content: str, result: dict|None}
 if "messages" not in st.session_state:
     st.session_state.messages = []
+# conversation_turns holds the last 3 successful data turns: [{question, sql}]
+if "conversation_turns" not in st.session_state:
+    st.session_state.conversation_turns = []
 
 
 # ── Helper: line chart ─────────────────────────────────────────────────────────
@@ -94,6 +107,7 @@ with st.sidebar:
 
     if st.button("Clear chat", use_container_width=True):
         st.session_state.messages = []
+        st.session_state.conversation_turns = []
         st.rerun()
 
 
@@ -106,15 +120,30 @@ st.caption(
 st.divider()
 
 
+# ── Helper: insights panel ────────────────────────────────────────────────────
+def _insights(result: dict) -> None:
+    """Render key-insight bullets if the engine produced any."""
+    bullets = result.get("insights") or []
+    if not bullets:
+        return
+    st.markdown("---")
+    st.markdown("**Key Insights**")
+    # First item is the headline summary — rendered bold without a bullet prefix.
+    st.markdown(f"**{bullets[0]}**")
+    for b in bullets[1:]:
+        st.markdown(f"• {b}")
+
+
 # ── Replay conversation history ────────────────────────────────────────────────
 # Every message is rendered fresh on each rerun so the page feels like a real chat.
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
 
-        # Re-render chart and details for past assistant messages
+        # Re-render chart, insights, and details for past assistant messages
         if msg["role"] == "assistant" and msg.get("result"):
             _chart(msg["result"].get("series", []))
+            _insights(msg["result"])
             _details(msg["result"])
 
 
@@ -137,11 +166,14 @@ if user_input:
     with st.chat_message("user"):
         st.markdown(user_input)
 
+    # Build context from the last 3 successful data turns for follow-up detection
+    context = st.session_state.conversation_turns[-3:]
+
     # Call the engine and show the response
     with st.chat_message("assistant"):
         with st.spinner("Thinking…"):
             try:
-                result = answer_question(user_input)
+                result = answer_question(user_input, context=context)
             except Exception as exc:
                 # Catch any unexpected crash so the UI never breaks
                 result = {
@@ -164,7 +196,17 @@ if user_input:
 
         st.markdown(answer)
         _chart(result.get("series", []))
+        _insights(result)
         _details(result)
+
+    # Update conversation turns (only for successful SQL answers)
+    if not result.get("error") and result.get("sql"):
+        effective_q = result.get("rewritten_question", user_input)
+        st.session_state.conversation_turns.append({
+            "question": effective_q,
+            "sql": result["sql"],
+        })
+        st.session_state.conversation_turns = st.session_state.conversation_turns[-3:]
 
     # Persist the full result so the chart + details survive page reruns
     st.session_state.messages.append(
