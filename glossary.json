@@ -1,0 +1,106 @@
+{
+  "synonyms": {
+    "revenue":              "SALES",
+    "turnover":             "SALES",
+    "topline":              "SALES",
+    "top line":             "SALES",
+    "net revenue":          "SALES",
+    "net sales":            "SALES",
+    "sales":                "SALES",
+    "cost of goods sold":   "COGS",
+    "cost of goods":        "COGS",
+    "cost":                 "COGS",
+    "cogs":                 "COGS",
+    "gross margin":         "GROSS_MARGIN",
+    "gm":                   "GROSS_MARGIN",
+    "profit":               "GROSS_MARGIN",
+    "gross profit":         "GROSS_MARGIN",
+    "units sold":           "BILLED_QUANTITY",
+    "billed quantity":      "BILLED_QUANTITY",
+    "quantity":             "BILLED_QUANTITY",
+    "units":                "BILLED_QUANTITY",
+    "volume":               "BILLED_QUANTITY",
+    "qty":                  "BILLED_QUANTITY",
+    "inventory on hand":    "INVENTORY",
+    "inventory":            "INVENTORY",
+    "stock":                "INVENTORY",
+    "stock on hand":        "INVENTORY",
+    "target":               "BUDGET",
+    "plan":                 "BUDGET",
+    "budget":               "BUDGET",
+    "forecast budget":      "BUDGET",
+    "number of invoices":   "INVOICE_COUNT",
+    "invoice count":        "INVOICE_COUNT",
+    "number of bills":      "INVOICE_COUNT",
+    "transaction count":    "INVOICE_COUNT",
+    "bills":                "INVOICE_COUNT",
+    "invoices":             "INVOICE_COUNT",
+    "salesperson":          "SALES_PERSON",
+    "sales rep":            "SALES_PERSON",
+    "rep":                  "SALES_PERSON",
+    "agent":                "SALES_PERSON",
+    "account manager":      "SALES_PERSON",
+    "sales person":         "SALES_PERSON",
+    "region":               "REGION_NAME",
+    "area":                 "REGION_NAME",
+    "territory":            "REGION_NAME",
+    "customer segment":     "CUSTOMER_SEGMENT",
+    "customer type":        "CUSTOMER_SEGMENT",
+    "segment":              "CUSTOMER_SEGMENT",
+    "product line":         "PRODUCT_CATEGORY",
+    "product category":     "PRODUCT_CATEGORY",
+    "category":             "PRODUCT_CATEGORY",
+    "division":             "SBU",
+    "strategic business unit": "SBU",
+    "business unit":        "BUSINESS_UNIT",
+    "bu":                   "BUSINESS_UNIT",
+    "channel":              "GTM",
+    "product type":         "MATERIAL_TYPE",
+    "transaction margin":   "TRANSACTION_MARGIN"
+  },
+  "derived_metrics": {
+    "gross_margin_pct": {
+      "label": "Gross Margin %",
+      "synonyms": [
+        "margin %", "margin percentage", "gm%", "gm %",
+        "profitability", "gross margin percentage", "gross margin %",
+        "margin percent"
+      ],
+      "formula": "ROUND(SUM(GROSS_MARGIN) / NULLIF(SUM(SALES), 0) * 100, 2)"
+    },
+    "budget_achievement_pct": {
+      "label": "Budget Achievement %",
+      "synonyms": [
+        "budget achievement", "plan achievement", "target achievement",
+        "achievement %", "vs budget", "vs plan", "vs target",
+        "budget attainment", "plan attainment"
+      ],
+      "formula": "ROUND(SUM(SALES) / NULLIF(SUM(BUDGET), 0) * 100, 2)"
+    },
+    "avg_selling_price": {
+      "label": "Average Selling Price",
+      "synonyms": [
+        "asp", "average price", "price per unit",
+        "average selling price", "avg price", "avg selling price",
+        "average unit price"
+      ],
+      "formula": "ROUND(SUM(SALES) / NULLIF(SUM(BILLED_QUANTITY), 0), 2)"
+    },
+    "avg_invoice_value": {
+      "label": "Average Invoice Value",
+      "synonyms": [
+        "average invoice", "avg invoice",
+        "average bill", "invoice average", "avg invoice value"
+      ],
+      "formula": "ROUND(SUM(SALES) / NULLIF(SUM(INVOICE_COUNT), 0), 2)"
+    },
+    "cogs_ratio_pct": {
+      "label": "COGS Ratio %",
+      "synonyms": [
+        "cogs ratio", "cost ratio", "cogs %",
+        "cost percentage", "cost as % of sales"
+      ],
+      "formula": "ROUND(SUM(COGS) / NULLIF(SUM(SALES), 0) * 100, 2)"
+    }
+  }
+}
